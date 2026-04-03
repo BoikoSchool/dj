@@ -1,0 +1,2114 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Django + PostgreSQL: Інтернет-магазин на Windows</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1117;
+        --bg2: #171b26;
+        --bg3: #1e2334;
+        --border: #2a3045;
+        --accent: #4ade80;
+        --accent2: #22d3ee;
+        --accent3: #f59e0b;
+        --text: #e2e8f0;
+        --text2: #94a3b8;
+        --text3: #64748b;
+        --code-bg: #0d1117;
+        --done: #16a34a;
+        --sw: 280px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Manrope", sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+        display: flex;
+        min-height: 100vh;
+      }
+      #sidebar {
+        width: var(--sw);
+        min-width: var(--sw);
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 100;
+      }
+      .sb-head {
+        padding: 24px 20px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sb-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .logo-ic {
+        width: 32px;
+        height: 32px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .sb-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.3;
+      }
+      .sb-sub {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 2px;
+      }
+      .pb-wrap {
+        background: var(--bg3);
+        border-radius: 4px;
+        height: 6px;
+        overflow: hidden;
+      }
+      .pb {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+      .pb-txt {
+        font-size: 11px;
+        color: var(--text3);
+        margin-top: 6px;
+      }
+      .step-list {
+        padding: 12px 0;
+        flex: 1;
+      }
+      .si {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 20px;
+        cursor: pointer;
+        transition: background 0.15s;
+        color: var(--text2);
+        font-size: 13px;
+        font-weight: 500;
+        border-left: 3px solid transparent;
+      }
+      .si:hover {
+        background: var(--bg3);
+        color: var(--text);
+      }
+      .si.active {
+        background: var(--bg3);
+        color: var(--accent);
+        border-left-color: var(--accent);
+      }
+      .si.done {
+        color: var(--done);
+      }
+      .si.done .sn {
+        background: var(--done);
+        color: #fff;
+        border-color: var(--done);
+      }
+      .sn {
+        min-width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+        transition: all 0.2s;
+      }
+      .si.active .sn {
+        background: var(--accent);
+        color: #000;
+        border-color: var(--accent);
+      }
+      #main {
+        margin-left: var(--sw);
+        flex: 1;
+        padding: 40px 48px;
+        max-width: calc(100% - var(--sw));
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+        animation: fi 0.25s ease;
+      }
+      @keyframes fi {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .ph {
+        margin-bottom: 32px;
+      }
+      .sb2 {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(74, 222, 128, 0.1);
+        color: var(--accent);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .pt {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.25;
+        margin-bottom: 10px;
+      }
+      .pd {
+        font-size: 15px;
+        color: var(--text2);
+        line-height: 1.7;
+        max-width: 680px;
+      }
+      h3 {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 28px 0 12px;
+      }
+      h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text2);
+        margin: 20px 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      p {
+        color: var(--text2);
+        margin-bottom: 14px;
+      }
+      ul,
+      ol {
+        color: var(--text2);
+        padding-left: 20px;
+        margin-bottom: 14px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+      a {
+        color: var(--accent2);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      code {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--accent3);
+      }
+      .cb {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin: 16px 0;
+        overflow: hidden;
+      }
+      .ch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 16px;
+        background: var(--bg3);
+        border-bottom: 1px solid var(--border);
+      }
+      .cl {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text3);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .cpb {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text3);
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: "Manrope", sans-serif;
+        transition: all 0.15s;
+      }
+      .cpb:hover {
+        background: var(--bg2);
+        color: var(--text);
+        border-color: var(--text3);
+      }
+      .cpb.copied {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      pre {
+        padding: 16px 20px;
+        overflow-x: auto;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        color: #c9d1d9;
+        white-space: pre;
+      }
+      .kw {
+        color: #ff7b72;
+      }
+      .str {
+        color: #a5d6ff;
+      }
+      .cm {
+        color: #8b949e;
+        font-style: italic;
+      }
+      .fn {
+        color: #d2a8ff;
+      }
+      .num {
+        color: #79c0ff;
+      }
+      .cls {
+        color: #ffa657;
+      }
+      .cmd {
+        color: var(--accent);
+      }
+      .path {
+        color: var(--accent3);
+      }
+      .note {
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 16px 0;
+        border: 1px solid;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .note-ic {
+        font-size: 16px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .nb {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .note.info {
+        background: rgba(34, 211, 238, 0.06);
+        border-color: rgba(34, 211, 238, 0.25);
+        color: var(--accent2);
+      }
+      .note.warn {
+        background: rgba(245, 158, 11, 0.07);
+        border-color: rgba(245, 158, 11, 0.25);
+        color: var(--accent3);
+      }
+      .note.ok {
+        background: rgba(74, 222, 128, 0.06);
+        border-color: rgba(74, 222, 128, 0.25);
+        color: var(--accent);
+      }
+      .note.err {
+        background: rgba(248, 113, 113, 0.07);
+        border-color: rgba(248, 113, 113, 0.25);
+        color: #f87171;
+      }
+      .cl2 {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0;
+      }
+      .cl2 li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 4px;
+        cursor: pointer;
+        transition: background 0.15s;
+        font-size: 14px;
+        color: var(--text2);
+      }
+      .cl2 li:hover {
+        background: var(--bg3);
+      }
+      .cl2 li.chkd {
+        color: var(--text3);
+        text-decoration: line-through;
+      }
+      .cl2 li .ckbox {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 2px solid var(--border);
+        flex-shrink: 0;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .cl2 li.chkd .ckbox {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .ckm {
+        display: none;
+        color: #000;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .cl2 li.chkd .ckm {
+        display: block;
+      }
+      .ft {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 20px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        line-height: 1.8;
+        margin: 16px 0;
+      }
+      .ftd {
+        color: var(--accent2);
+      }
+      .ftf {
+        color: var(--text2);
+      }
+      .nb2 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        color: var(--text2);
+        font-family: "Manrope", sans-serif;
+      }
+      .btn:hover {
+        background: var(--bg3);
+        color: var(--text);
+        border-color: var(--text3);
+      }
+      .btn.prim {
+        background: var(--accent);
+        color: #000;
+        border-color: var(--accent);
+      }
+      .btn.prim:hover {
+        background: #86efac;
+      }
+      .btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+      .dc {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 24px;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg2);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .dc:hover {
+        border-color: var(--accent);
+      }
+      .dc.chkd {
+        border-color: var(--done);
+        background: rgba(22, 163, 74, 0.08);
+      }
+      .dc-box {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 2px solid var(--border);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        font-size: 13px;
+      }
+      .dc.chkd .dc-box {
+        background: var(--done);
+        border-color: var(--done);
+        color: #fff;
+      }
+      .dc-lbl {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text2);
+      }
+      .dc.chkd .dc-lbl {
+        color: var(--done);
+      }
+      .ic-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+        margin: 24px 0;
+      }
+      .ic-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .ic-ico {
+        font-size: 22px;
+        margin-bottom: 10px;
+      }
+      .ic-t {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .ic-s {
+        font-size: 12px;
+        color: var(--text3);
+        line-height: 1.5;
+      }
+      .ts {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      .tt {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text2);
+      }
+      .td {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--bg3);
+        border-radius: 3px;
+      }
+      @media (max-width: 640px) {
+        #sidebar {
+          display: none;
+        }
+        #main {
+          margin-left: 0;
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="sidebar">
+      <div class="sb-head">
+        <div class="sb-logo">
+          <div class="logo-ic">&#128722;</div>
+          <div>
+            <div class="sb-title">Django Shop &#1085;&#1072; Windows</div>
+            <div class="sb-sub">
+              &#1055;&#1086;&#1082;&#1088;&#1086;&#1082;&#1086;&#1074;&#1080;&#1081;
+              &#1087;&#1086;&#1089;&#1110;&#1073;&#1085;&#1080;&#1082;
+            </div>
+          </div>
+        </div>
+        <div class="pb-wrap"><div class="pb" id="pb"></div></div>
+        <div class="pb-txt" id="pb-txt">
+          0 &#1079; 12 &#1082;&#1088;&#1086;&#1082;&#1110;&#1074;
+          &#1074;&#1080;&#1082;&#1086;&#1085;&#1072;&#1085;&#1086;
+        </div>
+      </div>
+      <div class="step-list" id="step-list"></div>
+    </nav>
+
+    <main id="main">
+      <!-- PAGE 0 -->
+      <div class="page active" id="p0">
+        <div class="ph">
+          <div class="sb2">&#128722; Старт</div>
+          <h1 class="pt">Створення інтернет-магазину на Django + PostgreSQL</h1>
+          <p class="pd">
+            Покроковий навчальний посібник для Windows. Ти навчишся будувати
+            повноцінний магазин з каталогом товарів, кошиком та оформленням
+            замовлень.
+          </p>
+        </div>
+        <div class="ic-grid">
+          <div class="ic-card">
+            <div class="ic-ico">&#128230;</div>
+            <div class="ic-t">Каталог товарів</div>
+            <div class="ic-s">Категорії, товари, фото, ціни</div>
+          </div>
+          <div class="ic-card">
+            <div class="ic-ico">&#128722;</div>
+            <div class="ic-t">Кошик</div>
+            <div class="ic-s">Додавання товарів, сесії</div>
+          </div>
+          <div class="ic-card">
+            <div class="ic-ico">&#128451;</div>
+            <div class="ic-t">PostgreSQL</div>
+            <div class="ic-s">Надійна реляційна БД</div>
+          </div>
+          <div class="ic-card">
+            <div class="ic-ico">&#128295;</div>
+            <div class="ic-t">Адмін-панель</div>
+            <div class="ic-s">Керування магазином</div>
+          </div>
+        </div>
+        <h3>Технологічний стек</h3>
+        <div class="ts">
+          <span class="tt"
+            ><span class="td" style="background: #4ade80"></span>Python
+            3.11+</span
+          >
+          <span class="tt"
+            ><span class="td" style="background: #22d3ee"></span>Django
+            4.2</span
+          >
+          <span class="tt"
+            ><span class="td" style="background: #60a5fa"></span>PostgreSQL
+            16</span
+          >
+          <span class="tt"
+            ><span class="td" style="background: #f59e0b"></span>psycopg2</span
+          >
+          <span class="tt"
+            ><span class="td" style="background: #a78bfa"></span>Bootstrap
+            5</span
+          >
+          <span class="tt"
+            ><span class="td" style="background: #f472b6"></span>Windows
+            10/11</span
+          >
+        </div>
+        <h3>Що ти отримаєш</h3>
+        <ul>
+          <li>
+            Повноцінний Django-проєкт із підключеною PostgreSQL базою даних
+          </li>
+          <li>Моделі: Категорія, Товар, Замовлення, Позиція замовлення</li>
+          <li>Сторінки: головна, каталог, картка товару, кошик</li>
+          <li>Адмін-панель для керування контентом</li>
+          <li>Кошик на основі Django-сесій</li>
+        </ul>
+        <h3>Структура проєкту</h3>
+        <div class="ft">
+          <span class="ftd">myshop/</span>
+          &#9474; &#9500;&#9472;&#9472; <span class="ftd">myshop/</span>
+          <span style="color: var(--text3)"># Налаштування</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">settings.py</span> &#9474;
+          &#9492;&#9472;&#9472; <span class="ftf">urls.py</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftd">shop/</span>
+          <span style="color: var(--text3)"># Каталог</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">models.py</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">views.py</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">admin.py</span> &#9474;
+          &#9492;&#9472;&#9472; <span class="ftd">templates/shop/</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftd">cart/</span>
+          <span style="color: var(--text3)"># Кошик</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">cart.py</span> &#9474;
+          &#9500;&#9472;&#9472; <span class="ftf">views.py</span> &#9474;
+          &#9492;&#9472;&#9472; <span class="ftf">urls.py</span> &#9474;
+          &#9500;&#9472;&#9472;
+          <span class="ftf">manage.py</span> &#9492;&#9472;&#9472;
+          <span class="ftf">requirements.txt</span>
+        </div>
+        <div class="note info">
+          <span class="note-ic">&#8505;&#65039;</span>
+          <div class="nb">
+            Посібник для <strong>Windows 10/11</strong>. Команди запускаються в
+            <strong>PowerShell</strong> або <strong>cmd</strong>.
+          </div>
+        </div>
+        <div class="dc" id="dc0" onclick="markDone(0)">
+          <div class="dc-box" id="dcb0"></div>
+          <span class="dc-lbl" id="dcl0">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" disabled>&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">1 / 12</span
+          ><button class="btn prim" onclick="goTo(1)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 1 -->
+      <div class="page" id="p1">
+        <div class="ph">
+          <div class="sb2">Крок 1 &middot; Встановлення</div>
+          <h1 class="pt">Встановлення Python на Windows</h1>
+          <p class="pd">
+            Завантажуємо та встановлюємо Python 3.11+. Переконаємося що pip
+            доступний у командному рядку.
+          </p>
+        </div>
+        <h3>1.1 Завантаження</h3>
+        <div class="note info">
+          <span class="note-ic">&#127760;</span>
+          <div class="nb">
+            Сайт:
+            <a href="https://www.python.org/downloads/" target="_blank"
+              >python.org/downloads</a
+            >
+            &#8212; обирай <strong>Python 3.12</strong>, файл
+            <strong>Windows installer (64-bit)</strong>.
+          </div>
+        </div>
+        <h3>1.2 Встановлення</h3>
+        <div class="note warn">
+          <span class="note-ic">&#9888;&#65039;</span>
+          <div class="nb">
+            &#9989; ОБОВ'ЯЗКОВО постав галочку
+            <strong>"Add python.exe to PATH"</strong> перед натисканням Install
+            Now!
+          </div>
+        </div>
+        <ol>
+          <li>Запусти інсталятор від імені адміністратора</li>
+          <li>Постав галочку <strong>"Add python.exe to PATH"</strong></li>
+          <li>
+            Клікни <strong>"Install Now"</strong> &#8594; дочекайся завершення
+          </li>
+        </ol>
+        <h3>1.3 Перевірка</h3>
+        <p>Відкрий PowerShell (Win + X &#8594; Windows PowerShell):</p>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> --version
+<span class="cmd">pip</span> --version</pre>
+        </div>
+        <div class="note ok">
+          <span class="note-ic">&#9989;</span>
+          <div class="nb">
+            Якщо бачиш версію &#8212; все готово! Якщо помилка "python is not
+            recognized" &#8212; перезапусти PowerShell або переперевір галочку
+            PATH.
+          </div>
+        </div>
+        <h3>1.4 Оновлення pip</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> -m pip install --upgrade pip</pre>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Завантажив Python 3.11+
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Встановив з галочкою "Add Python to PATH"
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Перевірив <code>python --version</code> та
+            <code>pip --version</code>
+          </li>
+        </ul>
+        <div class="dc" id="dc1" onclick="markDone(1)">
+          <div class="dc-box" id="dcb1"></div>
+          <span class="dc-lbl" id="dcl1">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(0)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">2 / 12</span
+          ><button class="btn prim" onclick="goTo(2)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 2 -->
+      <div class="page" id="p2">
+        <div class="ph">
+          <div class="sb2">Крок 2 &middot; Встановлення</div>
+          <h1 class="pt">Встановлення PostgreSQL на Windows</h1>
+          <p class="pd">
+            Встановлюємо PostgreSQL 16, налаштовуємо пароль та створюємо базу
+            даних для магазину.
+          </p>
+        </div>
+        <h3>2.1 Завантаження</h3>
+        <div class="note info">
+          <span class="note-ic">&#127760;</span>
+          <div class="nb">
+            Сайт:
+            <a
+              href="https://www.enterprisedb.com/downloads/postgres-postgresql-downloads"
+              target="_blank"
+              >enterprisedb.com</a
+            >
+            &#8212; обирай <strong>PostgreSQL 16</strong> для Windows x86-64.
+          </div>
+        </div>
+        <h3>2.2 Встановлення</h3>
+        <ol>
+          <li>Запусти від імені адміністратора</li>
+          <li>
+            Компоненти:
+            <strong>PostgreSQL Server, pgAdmin 4, Command Line Tools</strong>
+          </li>
+          <li>
+            Встанови пароль для користувача <strong>postgres</strong> &#8212;
+            запам'ятай!
+          </li>
+          <li>Порт: <strong>5432</strong> (за замовчуванням)</li>
+        </ol>
+        <div class="note warn">
+          <span class="note-ic">&#9888;&#65039;</span>
+          <div class="nb">
+            Запиши пароль користувача <strong>postgres</strong> &#8212; він
+            знадобиться для підключення Django.
+          </div>
+        </div>
+        <h3>2.3 Додавання до PATH</h3>
+        <ol>
+          <li>Win + R &#8594; <code>sysdm.cpl</code> &#8594; Enter</li>
+          <li>
+            Вкладка <strong>«Додатково»</strong> &#8594;
+            <strong>«Змінні середовища»</strong>
+          </li>
+          <li>
+            Системні змінні &#8594; <strong>Path</strong> &#8594; «Змінити»
+            &#8594; «Новий»
+          </li>
+          <li>Введи: <code>C:\Program Files\PostgreSQL\16\bin</code></li>
+          <li>OK скрізь &#8594; перезапусти PowerShell</li>
+        </ol>
+        <h3>2.4 Перевірка</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">psql</span> --version</pre>
+        </div>
+        <h3>2.5 Створення бази даних</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">psql</span> -U postgres</pre>
+        </div>
+        <p>У консолі psql виконай:</p>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">SQL</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">CREATE USER</span> shopuser <span class="kw">WITH PASSWORD</span> <span class="str">'shoppassword123'</span>;
+<span class="kw">CREATE DATABASE</span> shopdb <span class="kw">OWNER</span> shopuser;
+<span class="kw">GRANT ALL PRIVILEGES ON DATABASE</span> shopdb <span class="kw">TO</span> shopuser;
+\q</pre>
+        </div>
+        <div class="note ok">
+          <span class="note-ic">&#9989;</span>
+          <div class="nb">
+            База <strong>shopdb</strong> та користувач
+            <strong>shopuser</strong> створені!
+          </div>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Встановив PostgreSQL 16
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Додав PostgreSQL bin до PATH
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив базу <code>shopdb</code> та користувача
+            <code>shopuser</code>
+          </li>
+        </ul>
+        <div class="dc" id="dc2" onclick="markDone(2)">
+          <div class="dc-box" id="dcb2"></div>
+          <span class="dc-lbl" id="dcl2">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(1)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">3 / 12</span
+          ><button class="btn prim" onclick="goTo(3)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 3 -->
+      <div class="page" id="p3">
+        <div class="ph">
+          <div class="sb2">Крок 3 &middot; Середовище</div>
+          <h1 class="pt">Віртуальне середовище та Django</h1>
+          <p class="pd">
+            Створюємо ізольоване Python-середовище та встановлюємо Django і
+            psycopg2.
+          </p>
+        </div>
+        <h3>3.1 Створення папки проєкту</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cm"># Переходимо на робочий стіл</span>
+<span class="cmd">cd</span> $env:USERPROFILE\Desktop
+
+<span class="cm"># Створюємо та заходимо в папку</span>
+<span class="cmd">mkdir</span> myshop
+<span class="cmd">cd</span> myshop</pre>
+        </div>
+        <h3>3.2 Створення venv</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> -m venv venv</pre>
+        </div>
+        <h3>3.3 Активація</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>.\venv\Scripts\Activate.ps1</pre>
+        </div>
+        <div class="note warn">
+          <span class="note-ic">&#9888;&#65039;</span>
+          <div class="nb">
+            Помилка "execution of scripts is disabled"? Виконай один раз:<br /><code
+              >Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope
+              CurrentUser</code
+            >
+          </div>
+        </div>
+        <div class="note info">
+          <span class="note-ic">&#8505;&#65039;</span>
+          <div class="nb">
+            Якщо використовуєш cmd.exe: <code>venv\Scripts\activate.bat</code
+            ><br />Після активації побачиш префікс <strong>(venv)</strong> у
+            рядку терміналу.
+          </div>
+        </div>
+        <h3>3.4 Встановлення пакетів</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell (venv активовано)</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">pip</span> install django psycopg2-binary pillow</pre>
+        </div>
+        <ul>
+          <li><strong>django</strong> &#8212; веб-фреймворк</li>
+          <li>
+            <strong>psycopg2-binary</strong> &#8212; адаптер для PostgreSQL
+          </li>
+          <li><strong>pillow</strong> &#8212; для роботи з зображеннями</li>
+        </ul>
+        <h3>3.5 Збереження залежностей</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">pip</span> freeze > requirements.txt</pre>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив папку <code>myshop</code> та перейшов у неї
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив та активував venv
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Встановив django, psycopg2-binary, pillow
+          </li>
+        </ul>
+        <div class="dc" id="dc3" onclick="markDone(3)">
+          <div class="dc-box" id="dcb3"></div>
+          <span class="dc-lbl" id="dcl3">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(2)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">4 / 12</span
+          ><button class="btn prim" onclick="goTo(4)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 4 -->
+      <div class="page" id="p4">
+        <div class="ph">
+          <div class="sb2">Крок 4 &middot; Проєкт</div>
+          <h1 class="pt">Створення Django-проєкту та застосунків</h1>
+          <p class="pd">
+            Ініціалізуємо Django-проєкт та створюємо застосунки shop і cart.
+          </p>
+        </div>
+        <div class="note warn">
+          <span class="note-ic">&#9888;&#65039;</span>
+          <div class="nb">
+            Переконайся що <strong>venv активовано</strong> &#8212; у рядку
+            терміналу має бути <code>(venv)</code>.
+          </div>
+        </div>
+        <h3>4.1 Створення проєкту</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cm"># Точка в кінці — обов'язкова!</span>
+<span class="cmd">django-admin</span> startproject myshop .</pre>
+        </div>
+        <div class="note info">
+          <span class="note-ic">&#8505;&#65039;</span>
+          <div class="nb">
+            Крапка <code>.</code> означає "у поточній папці". Без неї Django
+            створить зайву вкладену папку.
+          </div>
+        </div>
+        <h3>4.2 Створення застосунків</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> manage.py startapp shop
+<span class="cmd">python</span> manage.py startapp cart</pre>
+        </div>
+        <h3>4.3 Реєстрація у settings.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">myshop/settings.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>INSTALLED_APPS = [
+    <span class="str">'django.contrib.admin'</span>,
+    <span class="str">'django.contrib.auth'</span>,
+    <span class="str">'django.contrib.contenttypes'</span>,
+    <span class="str">'django.contrib.sessions'</span>,
+    <span class="str">'django.contrib.messages'</span>,
+    <span class="str">'django.contrib.staticfiles'</span>,
+    <span class="str">'shop.apps.ShopConfig'</span>,    <span class="cm"># Додай</span>
+    <span class="str">'cart.apps.CartConfig'</span>,    <span class="cm"># Додай</span>
+]</pre>
+        </div>
+        <h3>4.4 Мова, часовий пояс та медіа</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">myshop/settings.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>LANGUAGE_CODE = <span class="str">'uk'</span>
+TIME_ZONE = <span class="str">'Europe/Kiev'</span>
+
+<span class="cm"># Додай в кінець файлу:</span>
+<span class="kw">import</span> os
+MEDIA_URL = <span class="str">'/media/'</span>
+MEDIA_ROOT = os.path.join(BASE_DIR, <span class="str">'media'</span>)</pre>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив проєкт <code>startproject myshop .</code>
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив застосунки shop та cart
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Додав до INSTALLED_APPS та налаштував медіа
+          </li>
+        </ul>
+        <div class="dc" id="dc4" onclick="markDone(4)">
+          <div class="dc-box" id="dcb4"></div>
+          <span class="dc-lbl" id="dcl4">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(3)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">5 / 12</span
+          ><button class="btn prim" onclick="goTo(5)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 5 -->
+      <div class="page" id="p5">
+        <div class="ph">
+          <div class="sb2">Крок 5 &middot; База даних</div>
+          <h1 class="pt">Підключення PostgreSQL до Django</h1>
+          <p class="pd">
+            Налаштовуємо Django для роботи з PostgreSQL замість SQLite.
+          </p>
+        </div>
+        <h3>5.1 Секція DATABASES у settings.py</h3>
+        <p>Знайди і заміни повністю:</p>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">myshop/settings.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>DATABASES = {
+    <span class="str">'default'</span>: {
+        <span class="str">'ENGINE'</span>: <span class="str">'django.db.backends.postgresql'</span>,
+        <span class="str">'NAME'</span>: <span class="str">'shopdb'</span>,
+        <span class="str">'USER'</span>: <span class="str">'shopuser'</span>,
+        <span class="str">'PASSWORD'</span>: <span class="str">'shoppassword123'</span>,
+        <span class="str">'HOST'</span>: <span class="str">'localhost'</span>,
+        <span class="str">'PORT'</span>: <span class="str">'5432'</span>,
+    }
+}</pre>
+        </div>
+        <h3>5.2 Перевірка та міграції</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cm"># Перевірка підключення</span>
+<span class="cmd">python</span> manage.py dbshell
+
+<span class="cm"># Початкові міграції</span>
+<span class="cmd">python</span> manage.py migrate</pre>
+        </div>
+        <div class="note ok">
+          <span class="note-ic">&#9989;</span>
+          <div class="nb">
+            PostgreSQL підключена! Системні таблиці Django створені у базі
+            shopdb.
+          </div>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Налаштував DATABASES
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Виконав <code>migrate</code> без помилок
+          </li>
+        </ul>
+        <div class="dc" id="dc5" onclick="markDone(5)">
+          <div class="dc-box" id="dcb5"></div>
+          <span class="dc-lbl" id="dcl5">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(4)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">6 / 12</span
+          ><button class="btn prim" onclick="goTo(6)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 6 -->
+      <div class="page" id="p6">
+        <div class="ph">
+          <div class="sb2">Крок 6 &middot; Моделі</div>
+          <h1 class="pt">Моделі бази даних та міграції</h1>
+          <p class="pd">
+            Описуємо структуру даних &#8212; Django перетворить їх на таблиці
+            PostgreSQL.
+          </p>
+        </div>
+        <h3>6.1 shop/models.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/models.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.db <span class="kw">import</span> models
+
+
+<span class="kw">class</span> <span class="cls">Category</span>(models.Model):
+    name = models.<span class="fn">CharField</span>(max_length=<span class="num">200</span>, verbose_name=<span class="str">'Назва'</span>)
+    slug = models.<span class="fn">SlugField</span>(max_length=<span class="num">200</span>, unique=<span class="kw">True</span>)
+
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        verbose_name = <span class="str">'Категорія'</span>
+        verbose_name_plural = <span class="str">'Категорії'</span>
+        ordering = [<span class="str">'name'</span>]
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> self.name
+
+
+<span class="kw">class</span> <span class="cls">Product</span>(models.Model):
+    category = models.<span class="fn">ForeignKey</span>(
+        Category, on_delete=models.CASCADE,
+        related_name=<span class="str">'products'</span>, verbose_name=<span class="str">'Категорія'</span>
+    )
+    name = models.<span class="fn">CharField</span>(max_length=<span class="num">200</span>, verbose_name=<span class="str">'Назва'</span>)
+    slug = models.<span class="fn">SlugField</span>(max_length=<span class="num">200</span>)
+    image = models.<span class="fn">ImageField</span>(
+        upload_to=<span class="str">'products/%Y/%m/%d'</span>,
+        blank=<span class="kw">True</span>, verbose_name=<span class="str">'Фото'</span>
+    )
+    description = models.<span class="fn">TextField</span>(blank=<span class="kw">True</span>, verbose_name=<span class="str">'Опис'</span>)
+    price = models.<span class="fn">DecimalField</span>(
+        max_digits=<span class="num">10</span>, decimal_places=<span class="num">2</span>, verbose_name=<span class="str">'Ціна'</span>
+    )
+    available = models.<span class="fn">BooleanField</span>(default=<span class="kw">True</span>, verbose_name=<span class="str">'В наявності'</span>)
+    created = models.<span class="fn">DateTimeField</span>(auto_now_add=<span class="kw">True</span>)
+    updated = models.<span class="fn">DateTimeField</span>(auto_now=<span class="kw">True</span>)
+
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        verbose_name = <span class="str">'Товар'</span>
+        verbose_name_plural = <span class="str">'Товари'</span>
+        ordering = [<span class="str">'name'</span>]
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> self.name
+
+
+<span class="kw">class</span> <span class="cls">Order</span>(models.Model):
+    first_name = models.<span class="fn">CharField</span>(max_length=<span class="num">50</span>, verbose_name=<span class="str">"Ім'я"</span>)
+    last_name = models.<span class="fn">CharField</span>(max_length=<span class="num">50</span>, verbose_name=<span class="str">'Прізвище'</span>)
+    email = models.<span class="fn">EmailField</span>(verbose_name=<span class="str">'Email'</span>)
+    address = models.<span class="fn">CharField</span>(max_length=<span class="num">250</span>, verbose_name=<span class="str">'Адреса'</span>)
+    city = models.<span class="fn">CharField</span>(max_length=<span class="num">100</span>, verbose_name=<span class="str">'Місто'</span>)
+    created = models.<span class="fn">DateTimeField</span>(auto_now_add=<span class="kw">True</span>)
+    paid = models.<span class="fn">BooleanField</span>(default=<span class="kw">False</span>, verbose_name=<span class="str">'Оплачено'</span>)
+
+    <span class="kw">class</span> <span class="cls">Meta</span>:
+        verbose_name = <span class="str">'Замовлення'</span>
+        verbose_name_plural = <span class="str">'Замовлення'</span>
+        ordering = [<span class="str">'-created'</span>]
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">'Замовлення #'</span> + str(self.id)
+
+    <span class="kw">def</span> <span class="fn">get_total_cost</span>(self):
+        <span class="kw">return</span> sum(item.<span class="fn">get_cost</span>() <span class="kw">for</span> item <span class="kw">in</span> self.items.<span class="fn">all</span>())
+
+
+<span class="kw">class</span> <span class="cls">OrderItem</span>(models.Model):
+    order = models.<span class="fn">ForeignKey</span>(Order, related_name=<span class="str">'items'</span>, on_delete=models.CASCADE)
+    product = models.<span class="fn">ForeignKey</span>(Product, related_name=<span class="str">'order_items'</span>, on_delete=models.CASCADE)
+    price = models.<span class="fn">DecimalField</span>(max_digits=<span class="num">10</span>, decimal_places=<span class="num">2</span>)
+    quantity = models.<span class="fn">PositiveIntegerField</span>(default=<span class="num">1</span>)
+
+    <span class="kw">def</span> <span class="fn">get_cost</span>(self):
+        <span class="kw">return</span> self.price * self.quantity</pre>
+        </div>
+        <h3>6.2 Міграції</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> manage.py makemigrations
+<span class="cmd">python</span> manage.py migrate</pre>
+        </div>
+        <div class="note ok">
+          <span class="note-ic">&#9989;</span>
+          <div class="nb">
+            У БД shopdb з'явились таблиці: shop_category, shop_product,
+            shop_order, shop_orderitem
+          </div>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Написав моделі у shop/models.py
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Виконав makemigrations та migrate
+          </li>
+        </ul>
+        <div class="dc" id="dc6" onclick="markDone(6)">
+          <div class="dc-box" id="dcb6"></div>
+          <span class="dc-lbl" id="dcl6">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(5)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">7 / 12</span
+          ><button class="btn prim" onclick="goTo(7)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 7 -->
+      <div class="page" id="p7">
+        <div class="ph">
+          <div class="sb2">Крок 7 &middot; Адмінка</div>
+          <h1 class="pt">Налаштування адмін-панелі</h1>
+          <p class="pd">
+            Реєструємо моделі в адмін-панелі Django для зручного керування
+            магазином.
+          </p>
+        </div>
+        <h3>7.1 shop/admin.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/admin.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> .models <span class="kw">import</span> Category, Product, Order, OrderItem
+
+
+<span class="kw">class</span> <span class="cls">ProductInline</span>(admin.TabularInline):
+    model = Product
+    extra = <span class="num">0</span>
+
+
+<span class="fn">@admin.register</span>(Category)
+<span class="kw">class</span> <span class="cls">CategoryAdmin</span>(admin.ModelAdmin):
+    list_display = [<span class="str">'name'</span>, <span class="str">'slug'</span>]
+    prepopulated_fields = {<span class="str">'slug'</span>: (<span class="str">'name'</span>,)}
+    inlines = [ProductInline]
+
+
+<span class="fn">@admin.register</span>(Product)
+<span class="kw">class</span> <span class="cls">ProductAdmin</span>(admin.ModelAdmin):
+    list_display = [<span class="str">'name'</span>, <span class="str">'category'</span>, <span class="str">'price'</span>, <span class="str">'available'</span>]
+    list_filter = [<span class="str">'available'</span>, <span class="str">'category'</span>]
+    list_editable = [<span class="str">'price'</span>, <span class="str">'available'</span>]
+    prepopulated_fields = {<span class="str">'slug'</span>: (<span class="str">'name'</span>,)}
+    search_fields = [<span class="str">'name'</span>]
+
+
+<span class="kw">class</span> <span class="cls">OrderItemInline</span>(admin.TabularInline):
+    model = OrderItem
+    extra = <span class="num">0</span>
+
+
+<span class="fn">@admin.register</span>(Order)
+<span class="kw">class</span> <span class="cls">OrderAdmin</span>(admin.ModelAdmin):
+    list_display = [<span class="str">'id'</span>, <span class="str">'first_name'</span>, <span class="str">'last_name'</span>, <span class="str">'paid'</span>, <span class="str">'created'</span>]
+    list_filter = [<span class="str">'paid'</span>, <span class="str">'created'</span>]
+    inlines = [OrderItemInline]</pre>
+        </div>
+        <h3>7.2 Створення суперкористувача</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> manage.py createsuperuser</pre>
+        </div>
+        <p>
+          Введи: Username (напр. <code>admin</code>), Email (можна пропустити),
+          Password (мін. 8 символів).
+        </p>
+        <h3>7.3 Перевірка</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> manage.py runserver</pre>
+        </div>
+        <p>
+          Відкрий:
+          <a href="http://127.0.0.1:8000/admin/" target="_blank"
+            >http://127.0.0.1:8000/admin/</a
+          >
+        </p>
+        <div class="note ok">
+          <span class="note-ic">&#9989;</span>
+          <div class="nb">
+            Спробуй створити категорії та товари &#8212; вони одразу збережуться
+            у PostgreSQL!
+          </div>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Написав shop/admin.py
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив суперкористувача
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Увійшов в адмінку та додав тестові товари
+          </li>
+        </ul>
+        <div class="dc" id="dc7" onclick="markDone(7)">
+          <div class="dc-box" id="dcb7"></div>
+          <span class="dc-lbl" id="dcl7">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(6)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">8 / 12</span
+          ><button class="btn prim" onclick="goTo(8)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 8 -->
+      <div class="page" id="p8">
+        <div class="ph">
+          <div class="sb2">Крок 8 &middot; Views та URLs</div>
+          <h1 class="pt">Views та маршрутизація URL</h1>
+          <p class="pd">
+            Пишемо функції-обробники для сторінок і підключаємо URL-маршрути.
+          </p>
+        </div>
+        <h3>8.1 shop/views.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/views.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.shortcuts <span class="kw">import</span> render, get_object_or_404
+<span class="kw">from</span> .models <span class="kw">import</span> Category, Product
+
+
+<span class="kw">def</span> <span class="fn">product_list</span>(request, category_slug=<span class="kw">None</span>):
+    categories = Category.objects.<span class="fn">all</span>()
+    products = Product.objects.<span class="fn">filter</span>(available=<span class="kw">True</span>)
+    category = <span class="kw">None</span>
+    <span class="kw">if</span> category_slug:
+        category = <span class="fn">get_object_or_404</span>(Category, slug=category_slug)
+        products = products.<span class="fn">filter</span>(category=category)
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'shop/product_list.html'</span>, {
+        <span class="str">'categories'</span>: categories,
+        <span class="str">'category'</span>: category,
+        <span class="str">'products'</span>: products,
+    })
+
+
+<span class="kw">def</span> <span class="fn">product_detail</span>(request, id, slug):
+    product = <span class="fn">get_object_or_404</span>(Product, id=id, slug=slug, available=<span class="kw">True</span>)
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'shop/product_detail.html'</span>, {
+        <span class="str">'product'</span>: product,
+    })</pre>
+        </div>
+        <h3>8.2 shop/urls.py (новий файл)</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/urls.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views
+
+app_name = <span class="str">'shop'</span>
+
+urlpatterns = [
+    path(<span class="str">''</span>, views.product_list, name=<span class="str">'product_list'</span>),
+    path(<span class="str">'&lt;slug:category_slug&gt;/'</span>, views.product_list, name=<span class="str">'product_list_by_category'</span>),
+    path(<span class="str">'product/&lt;int:id&gt;/&lt;slug:slug&gt;/'</span>, views.product_detail, name=<span class="str">'product_detail'</span>),
+]</pre>
+        </div>
+        <h3>8.3 Головний myshop/urls.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">myshop/urls.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.contrib <span class="kw">import</span> admin
+<span class="kw">from</span> django.urls <span class="kw">import</span> path, include
+<span class="kw">from</span> django.conf <span class="kw">import</span> settings
+<span class="kw">from</span> django.conf.urls.static <span class="kw">import</span> static
+
+urlpatterns = [
+    path(<span class="str">'admin/'</span>, admin.site.urls),
+    path(<span class="str">''</span>, include(<span class="str">'shop.urls'</span>, namespace=<span class="str">'shop'</span>)),
+    path(<span class="str">'cart/'</span>, include(<span class="str">'cart.urls'</span>, namespace=<span class="str">'cart'</span>)),
+] + <span class="fn">static</span>(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)</pre>
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Написав shop/views.py
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив shop/urls.py
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Оновив myshop/urls.py
+          </li>
+        </ul>
+        <div class="dc" id="dc8" onclick="markDone(8)">
+          <div class="dc-box" id="dcb8"></div>
+          <span class="dc-lbl" id="dcl8">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(7)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">9 / 12</span
+          ><button class="btn prim" onclick="goTo(9)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 9 -->
+      <div class="page" id="p9">
+        <div class="ph">
+          <div class="sb2">Крок 9 &middot; Шаблони</div>
+          <h1 class="pt">HTML-шаблони магазину</h1>
+          <p class="pd">
+            Створюємо HTML-сторінки з Bootstrap 5: базовий шаблон, каталог та
+            картка товару.
+          </p>
+        </div>
+        <h3>9.1 Створення папок</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">mkdir</span> shop\templates\shop</pre>
+        </div>
+        <h3>9.2 base.html</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/templates/shop/base.html</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;{% block title %}Мій магазин{% endblock %}&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav class="navbar navbar-expand-lg navbar-dark bg-dark"&gt;
+    &lt;div class="container"&gt;
+      &lt;a class="navbar-brand" href="{% url 'shop:product_list' %}"&gt;Мій Магазин&lt;/a&gt;
+      &lt;a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-light btn-sm"&gt;
+        Кошик
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/nav&gt;
+  &lt;div class="container mt-4"&gt;
+    {% block content %}{% endblock %}
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre
+          >
+        </div>
+        <h3>9.3 product_list.html</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/templates/shop/product_list.html</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>
+{% extends "shop/base.html" %}
+{% block title %}Каталог{% endblock %}
+{% block content %}
+&lt;div class="row"&gt;
+  &lt;div class="col-md-3"&gt;
+    &lt;h5&gt;Категорії&lt;/h5&gt;
+    &lt;ul class="list-group"&gt;
+      &lt;li class="list-group-item {% if not category %}active{% endif %}"&gt;
+        &lt;a href="{% url 'shop:product_list' %}"&gt;Всі товари&lt;/a&gt;
+      &lt;/li&gt;
+      {% for c in categories %}
+      &lt;li class="list-group-item {% if category == c %}active{% endif %}"&gt;
+        &lt;a href="{% url 'shop:product_list_by_category' c.slug %}"&gt;{{ c.name }}&lt;/a&gt;
+      &lt;/li&gt;
+      {% endfor %}
+    &lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;div class="col-md-9"&gt;
+    &lt;div class="row row-cols-1 row-cols-md-3 g-4"&gt;
+      {% for product in products %}
+      &lt;div class="col"&gt;
+        &lt;div class="card h-100"&gt;
+          {% if product.image %}
+          &lt;img src="{{ product.image.url }}" class="card-img-top"
+               style="height:200px;object-fit:cover"&gt;
+          {% endif %}
+          &lt;div class="card-body"&gt;
+            &lt;h6 class="card-title"&gt;{{ product.name }}&lt;/h6&gt;
+            &lt;p class="text-success fw-bold"&gt;{{ product.price }} грн&lt;/p&gt;
+            &lt;a href="{% url 'shop:product_detail' product.id product.slug %}"
+               class="btn btn-primary btn-sm"&gt;Детальніше&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {% empty %}
+      &lt;p&gt;Товарів поки немає.&lt;/p&gt;
+      {% endfor %}
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</pre
+          >
+        </div>
+        <h3>9.4 product_detail.html</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">shop/templates/shop/product_detail.html</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>
+{% extends "shop/base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+&lt;div class="row"&gt;
+  &lt;div class="col-md-5"&gt;
+    {% if product.image %}
+    &lt;img src="{{ product.image.url }}" class="img-fluid rounded"&gt;
+    {% endif %}
+  &lt;/div&gt;
+  &lt;div class="col-md-7"&gt;
+    &lt;h2&gt;{{ product.name }}&lt;/h2&gt;
+    &lt;p class="text-muted"&gt;{{ product.category.name }}&lt;/p&gt;
+    &lt;h3 class="text-success"&gt;{{ product.price }} грн&lt;/h3&gt;
+    &lt;p&gt;{{ product.description }}&lt;/p&gt;
+    &lt;form method="post" action="{% url 'cart:cart_add' product.id %}"&gt;
+      {% csrf_token %}
+      &lt;input type="hidden" name="quantity" value="1"&gt;
+      &lt;button type="submit" class="btn btn-primary"&gt;Додати до кошика&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+{% endblock %}</pre
+          >
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив папку shop\templates\shop\
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив base.html, product_list.html, product_detail.html
+          </li>
+        </ul>
+        <div class="dc" id="dc9" onclick="markDone(9)">
+          <div class="dc-box" id="dcb9"></div>
+          <span class="dc-lbl" id="dcl9">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(8)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">10 / 12</span
+          ><button class="btn prim" onclick="goTo(10)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 10 -->
+      <div class="page" id="p10">
+        <div class="ph">
+          <div class="sb2">Крок 10 &middot; Кошик</div>
+          <h1 class="pt">Кошик покупок на сесіях</h1>
+          <p class="pd">
+            Реалізуємо кошик через Django-сесії без окремої таблиці в БД.
+          </p>
+        </div>
+        <h3>10.1 cart/cart.py (новий файл)</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">cart/cart.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> decimal <span class="kw">import</span> Decimal
+<span class="kw">from</span> shop.models <span class="kw">import</span> Product
+
+CART_SESSION_ID = <span class="str">'cart'</span>
+
+
+<span class="kw">class</span> <span class="cls">Cart</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, request):
+        self.session = request.session
+        cart = self.session.<span class="fn">get</span>(CART_SESSION_ID)
+        <span class="kw">if not</span> cart:
+            cart = self.session[CART_SESSION_ID] = {}
+        self.cart = cart
+
+    <span class="kw">def</span> <span class="fn">add</span>(self, product, quantity=<span class="num">1</span>, override_quantity=<span class="kw">False</span>):
+        product_id = str(product.id)
+        <span class="kw">if</span> product_id <span class="kw">not in</span> self.cart:
+            self.cart[product_id] = {
+                <span class="str">'quantity'</span>: <span class="num">0</span>,
+                <span class="str">'price'</span>: str(product.price)
+            }
+        <span class="kw">if</span> override_quantity:
+            self.cart[product_id][<span class="str">'quantity'</span>] = quantity
+        <span class="kw">else</span>:
+            self.cart[product_id][<span class="str">'quantity'</span>] += quantity
+        self.<span class="fn">save</span>()
+
+    <span class="kw">def</span> <span class="fn">remove</span>(self, product):
+        product_id = str(product.id)
+        <span class="kw">if</span> product_id <span class="kw">in</span> self.cart:
+            <span class="kw">del</span> self.cart[product_id]
+            self.<span class="fn">save</span>()
+
+    <span class="kw">def</span> <span class="fn">save</span>(self):
+        self.session.modified = <span class="kw">True</span>
+
+    <span class="kw">def</span> <span class="fn">clear</span>(self):
+        <span class="kw">del</span> self.session[CART_SESSION_ID]
+        self.<span class="fn">save</span>()
+
+    <span class="kw">def</span> <span class="fn">__iter__</span>(self):
+        product_ids = self.cart.keys()
+        products = Product.objects.<span class="fn">filter</span>(id__in=product_ids)
+        cart = self.cart.<span class="fn">copy</span>()
+        <span class="kw">for</span> product <span class="kw">in</span> products:
+            cart[str(product.id)][<span class="str">'product'</span>] = product
+        <span class="kw">for</span> item <span class="kw">in</span> cart.values():
+            item[<span class="str">'price'</span>] = Decimal(item[<span class="str">'price'</span>])
+            item[<span class="str">'total_price'</span>] = item[<span class="str">'price'</span>] * item[<span class="str">'quantity'</span>]
+            <span class="kw">yield</span> item
+
+    <span class="kw">def</span> <span class="fn">__len__</span>(self):
+        <span class="kw">return</span> sum(item[<span class="str">'quantity'</span>] <span class="kw">for</span> item <span class="kw">in</span> self.cart.values())
+
+    <span class="kw">def</span> <span class="fn">get_total_price</span>(self):
+        <span class="kw">return</span> sum(
+            Decimal(item[<span class="str">'price'</span>]) * item[<span class="str">'quantity'</span>]
+            <span class="kw">for</span> item <span class="kw">in</span> self.cart.values()
+        )</pre>
+        </div>
+        <h3>10.2 cart/views.py</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">cart/views.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.shortcuts <span class="kw">import</span> render, get_object_or_404, redirect
+<span class="kw">from</span> shop.models <span class="kw">import</span> Product
+<span class="kw">from</span> .cart <span class="kw">import</span> Cart
+
+
+<span class="kw">def</span> <span class="fn">cart_add</span>(request, product_id):
+    cart = <span class="fn">Cart</span>(request)
+    product = <span class="fn">get_object_or_404</span>(Product, id=product_id)
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+        quantity = int(request.POST.<span class="fn">get</span>(<span class="str">'quantity'</span>, <span class="num">1</span>))
+        cart.<span class="fn">add</span>(product=product, quantity=quantity)
+    <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'cart:cart_detail'</span>)
+
+
+<span class="kw">def</span> <span class="fn">cart_remove</span>(request, product_id):
+    cart = <span class="fn">Cart</span>(request)
+    product = <span class="fn">get_object_or_404</span>(Product, id=product_id)
+    cart.<span class="fn">remove</span>(product)
+    <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'cart:cart_detail'</span>)
+
+
+<span class="kw">def</span> <span class="fn">cart_detail</span>(request):
+    cart = <span class="fn">Cart</span>(request)
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'cart/detail.html'</span>, {<span class="str">'cart'</span>: cart})</pre>
+        </div>
+        <h3>10.3 cart/urls.py (новий файл)</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">cart/urls.py</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="kw">from</span> django.urls <span class="kw">import</span> path
+<span class="kw">from</span> . <span class="kw">import</span> views
+
+app_name = <span class="str">'cart'</span>
+
+urlpatterns = [
+    path(<span class="str">''</span>, views.cart_detail, name=<span class="str">'cart_detail'</span>),
+    path(<span class="str">'add/&lt;int:product_id&gt;/'</span>, views.cart_add, name=<span class="str">'cart_add'</span>),
+    path(<span class="str">'remove/&lt;int:product_id&gt;/'</span>, views.cart_remove, name=<span class="str">'cart_remove'</span>),
+]</pre>
+        </div>
+        <h3>10.4 Шаблон та папка кошика</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">mkdir</span> cart\templates\cart</pre>
+        </div>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">cart/templates/cart/detail.html</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre>
+{% extends "shop/base.html" %}
+{% block title %}Кошик{% endblock %}
+{% block content %}
+&lt;h2&gt;Ваш кошик&lt;/h2&gt;
+{% if cart %}
+&lt;table class="table"&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;Товар&lt;/th&gt;&lt;th&gt;Ціна&lt;/th&gt;&lt;th&gt;К-сть&lt;/th&gt;&lt;th&gt;Сума&lt;/th&gt;&lt;th&gt;&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+  {% for item in cart %}
+    &lt;tr&gt;
+      &lt;td&gt;{{ item.product.name }}&lt;/td&gt;
+      &lt;td&gt;{{ item.price }} грн&lt;/td&gt;
+      &lt;td&gt;{{ item.quantity }}&lt;/td&gt;
+      &lt;td&gt;{{ item.total_price }} грн&lt;/td&gt;
+      &lt;td&gt;
+        &lt;form method="post" action="{% url 'cart:cart_remove' item.product.id %}"&gt;
+          {% csrf_token %}
+          &lt;button class="btn btn-danger btn-sm"&gt;Видалити&lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/td&gt;
+    &lt;/tr&gt;
+  {% endfor %}
+  &lt;tr&gt;
+    &lt;th colspan="3"&gt;Разом:&lt;/th&gt;
+    &lt;td colspan="2"&gt;&lt;strong&gt;{{ cart.get_total_price }} грн&lt;/strong&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;a href="{% url 'shop:product_list' %}" class="btn btn-secondary"&gt;
+  Продовжити покупки
+&lt;/a&gt;
+{% else %}
+&lt;p&gt;Кошик порожній.
+  &lt;a href="{% url 'shop:product_list' %}"&gt;До магазину&lt;/a&gt;
+&lt;/p&gt;
+{% endif %}
+{% endblock %}</pre
+          >
+        </div>
+        <h4>Чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив cart/cart.py з класом Cart
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Написав cart/views.py та cart/urls.py
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Створив шаблон кошика
+          </li>
+        </ul>
+        <div class="dc" id="dc10" onclick="markDone(10)">
+          <div class="dc-box" id="dcb10"></div>
+          <span class="dc-lbl" id="dcl10">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(9)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">11 / 12</span
+          ><button class="btn prim" onclick="goTo(11)">Далі &#8594;</button>
+        </div>
+      </div>
+
+      <!-- PAGE 11 -->
+      <div class="page" id="p11">
+        <div class="ph">
+          <div class="sb2">Крок 11 &middot; Фінал</div>
+          <h1 class="pt">Запуск та тестування магазину</h1>
+          <p class="pd">
+            Перевіряємо повний цикл. Типові помилки та що робити далі.
+          </p>
+        </div>
+        <h3>11.1 Запуск сервера</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">PowerShell</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cm"># Переконайся що venv активовано!</span>
+<span class="cmd">python</span> manage.py runserver</pre>
+        </div>
+        <div class="cb">
+          <div class="ch"><span class="cl">Адреси для тестування</span></div>
+          <pre><span class="path">http://127.0.0.1:8000/</span>        <span class="cm"># Каталог</span>
+<span class="path">http://127.0.0.1:8000/admin/</span>  <span class="cm"># Адмінка</span>
+<span class="path">http://127.0.0.1:8000/cart/</span>   <span class="cm"># Кошик</span></pre>
+        </div>
+        <h3>11.2 Тест повного циклу</h3>
+        <ol>
+          <li>Адмін-панель &#8594; додай категорію та 2&#8211;3 товари</li>
+          <li>Головна сторінка &#8594; побачиш список товарів</li>
+          <li>Картка товару &#8594; "Додати до кошика"</li>
+          <li>Перевір кошик &#8212; товари та суми</li>
+        </ol>
+        <h3>11.3 Типові помилки</h3>
+        <div class="note err">
+          <span class="note-ic">&#128308;</span>
+          <div class="nb">
+            <strong>could not connect to server</strong><br />&#8594; Win + R
+            &#8594; services.msc &#8594; PostgreSQL 16 &#8594; Start
+          </div>
+        </div>
+        <div class="note err">
+          <span class="note-ic">&#128308;</span>
+          <div class="nb">
+            <strong>TemplateDoesNotExist</strong><br />&#8594; Перевір структуру
+            папок: shop\templates\shop\product_list.html
+          </div>
+        </div>
+        <div class="note err">
+          <span class="note-ic">&#128308;</span>
+          <div class="nb">
+            <strong>NoReverseMatch: cart:cart_detail</strong><br />&#8594;
+            Перевір myshop/urls.py &#8212; має бути cart.urls з namespace='cart'
+          </div>
+        </div>
+        <div class="note err">
+          <span class="note-ic">&#128308;</span>
+          <div class="nb">
+            <strong>No module named 'psycopg2'</strong><br />&#8594; Активуй
+            venv: pip install psycopg2-binary
+          </div>
+        </div>
+        <h3>11.4 Корисні команди</h3>
+        <div class="cb">
+          <div class="ch">
+            <span class="cl">Довідник</span
+            ><button class="cpb" onclick="copyCode(this)">Копіювати</button>
+          </div>
+          <pre><span class="cmd">python</span> manage.py runserver          <span class="cm"># Запуск</span>
+<span class="cmd">python</span> manage.py makemigrations     <span class="cm"># Після зміни моделей</span>
+<span class="cmd">python</span> manage.py migrate            <span class="cm"># Застосувати міграції</span>
+<span class="cmd">python</span> manage.py shell              <span class="cm"># Python shell</span>
+<span class="cmd">python</span> manage.py createsuperuser    <span class="cm"># Новий адмін</span></pre>
+        </div>
+        <div class="note ok">
+          <span class="note-ic">&#127881;</span>
+          <div class="nb">
+            <strong>Вітаємо!</strong> Ти створив повноцінний інтернет-магазин на
+            Django + PostgreSQL &#8212; каталог, кошик та адмін-панель!
+          </div>
+        </div>
+        <h3>11.5 Що далі</h3>
+        <ul>
+          <li>&#128179; Форма оформлення замовлення</li>
+          <li>&#128269; Пошук товарів</li>
+          <li>&#128100; Реєстрація та авторизація</li>
+          <li>&#11088; Відгуки та рейтинги</li>
+          <li>&#9729;&#65039; Деплой на Railway або Render</li>
+        </ul>
+        <h4>Фінальний чекліст</h4>
+        <ul class="cl2">
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Сервер запускається без помилок
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Каталог товарів відображається
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Кошик працює (додавання/видалення)
+          </li>
+          <li onclick="toggleCheck(this)">
+            <div class="ckbox"><span class="ckm">&#10003;</span></div>
+            Адмін-панель доступна
+          </li>
+        </ul>
+        <div class="dc" id="dc11" onclick="markDone(11)">
+          <div class="dc-box" id="dcb11"></div>
+          <span class="dc-lbl" id="dcl11">Позначити крок як виконаний</span>
+        </div>
+        <div class="nb2">
+          <button class="btn" onclick="goTo(10)">&#8592; Назад</button
+          ><span style="color: var(--text3); font-size: 13px">12 / 12</span
+          ><button class="btn" disabled>&#127881; Готово!</button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      var steps = [
+        "Вступ та огляд",
+        "Встановлення Python",
+        "Встановлення PostgreSQL",
+        "Virtualenv та Django",
+        "Проєкт та застосунки",
+        "Підключення БД",
+        "Моделі та міграції",
+        "Адмін-панель",
+        "Views та URLs",
+        "Шаблони HTML",
+        "Кошик покупок",
+        "Запуск та тестування",
+      ];
+      var total = steps.length;
+      var doneMap = {};
+      var cur = 0;
+
+      function renderSidebar() {
+        var html = "";
+        for (var i = 0; i < total; i++) {
+          var cls = "si";
+          if (i === cur) cls += " active";
+          if (doneMap[i]) cls += " done";
+          var num = doneMap[i] ? "&#10003;" : i + 1;
+          html +=
+            '<div class="' +
+            cls +
+            '" onclick="goTo(' +
+            i +
+            ')">' +
+            '<div class="sn">' +
+            num +
+            "</div><span>" +
+            steps[i] +
+            "</span></div>";
+        }
+        document.getElementById("step-list").innerHTML = html;
+        var cnt = Object.keys(doneMap).length;
+        var pct = Math.round((cnt / total) * 100);
+        document.getElementById("pb").style.width = pct + "%";
+        document.getElementById("pb-txt").textContent =
+          cnt + " з " + total + " кроків виконано";
+      }
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        var old = document.getElementById("p" + cur);
+        if (old) old.classList.remove("active");
+        cur = idx;
+        var el = document.getElementById("p" + cur);
+        if (el) el.classList.add("active");
+        renderSidebar();
+        window.scrollTo(0, 0);
+      }
+
+      function markDone(idx) {
+        if (doneMap[idx]) {
+          delete doneMap[idx];
+        } else {
+          doneMap[idx] = true;
+        }
+        var chkd = !!doneMap[idx];
+        var dc = document.getElementById("dc" + idx);
+        var box = document.getElementById("dcb" + idx);
+        var lbl = document.getElementById("dcl" + idx);
+        if (dc) dc.className = "dc" + (chkd ? " chkd" : "");
+        if (box) box.innerHTML = chkd ? "&#10003;" : "";
+        if (lbl) {
+          lbl.textContent = chkd
+            ? "Крок виконано!"
+            : "Позначити крок як виконаний";
+          lbl.style.color = chkd ? "var(--done)" : "var(--text2)";
+        }
+        renderSidebar();
+      }
+
+      function toggleCheck(li) {
+        li.classList.toggle("chkd");
+      }
+
+      function copyCode(btn) {
+        var pre = btn.closest(".cb").querySelector("pre");
+        var text = pre.innerText;
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Скопійовано!";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = "Копіювати";
+            btn.classList.remove("copied");
+          }, 1800);
+        });
+      }
+
+      renderSidebar();
+    </script>
+  </body>
+</html>
